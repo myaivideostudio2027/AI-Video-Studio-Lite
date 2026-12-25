@@ -2,13 +2,16 @@
 <html lang="en">
 
 <head>
+
 <meta charset="UTF-8">
+
 <meta name="viewport"
 content="width=device-width, initial-scale=1">
 
-<title>AI Video Studio Lite</title>
+<title>AI Video Studio Lite - Step 8</title>
 
 <style>
+
 * {
   box-sizing: border-box;
 }
@@ -34,7 +37,10 @@ h1 {
   max-width: 650px;
 }
 
-input, select, textarea, button {
+input,
+select,
+textarea,
+button {
   width: 100%;
   padding: 12px;
   margin: 10px 0;
@@ -43,7 +49,9 @@ input, select, textarea, button {
   font-size: 16px;
 }
 
-input, select, textarea {
+input,
+select,
+textarea {
   background: white;
   color: black;
 }
@@ -70,7 +78,8 @@ label {
   font-weight: bold;
 }
 
-canvas, video {
+canvas,
+video {
   width: 100%;
   max-width: 600px;
   border-radius: 10px;
@@ -91,27 +100,39 @@ canvas, video {
   color: #7dd3fc;
   overflow-wrap: anywhere;
 }
+
+.note {
+  font-size: 14px;
+  color: #cbd5e1;
+}
+
 </style>
+
 </head>
 
 <body>
 
 <h1>🎬 AI Video Studio Lite</h1>
 
-<p>Create videos with pictures, subtitles, music and voice!</p>
+<p>
+Create animated videos with pictures,
+subtitles, music and voice!
+</p>
 
 <div class="card">
 
 <h2>📸 Upload Pictures</h2>
 
-<input type="file"
+<input
+type="file"
 id="images"
 accept="image/*"
 multiple>
 
 <h2>🎵 Background Music</h2>
 
-<input type="file"
+<input
+type="file"
 id="music"
 accept="audio/*">
 
@@ -119,7 +140,8 @@ accept="audio/*">
 Music Volume
 </label>
 
-<input type="range"
+<input
+type="range"
 id="musicVolume"
 min="0"
 max="1"
@@ -128,7 +150,8 @@ value="0.3">
 
 <h2>🎙️ Voiceover</h2>
 
-<input type="file"
+<input
+type="file"
 id="voice"
 accept="audio/*">
 
@@ -136,7 +159,8 @@ accept="audio/*">
 Voice Volume
 </label>
 
-<input type="range"
+<input
+type="range"
 id="voiceVolume"
 min="0"
 max="1"
@@ -167,23 +191,95 @@ Subtitle Size
 Subtitle Colour
 </label>
 
-<input type="color"
+<input
+type="color"
 id="subtitleColor"
 value="#ffffff">
+
+<h2>🎨 Picture Animations</h2>
+
+<label for="animation">
+Select Animation
+</label>
+
+<select id="animation">
+
+<option value="zoomIn">
+Slow Zoom In
+</option>
+
+<option value="zoomOut">
+Slow Zoom Out
+</option>
+
+<option value="panRight">
+Left to Right Movement
+</option>
+
+<option value="panLeft">
+Right to Left Movement
+</option>
+
+<option value="fade">
+Fade In and Fade Out
+</option>
+
+<option value="none">
+No Animation
+</option>
+
+</select>
+
+<label for="animationSpeed">
+Animation Speed
+</label>
+
+<select id="animationSpeed">
+
+<option value="0.5">
+Slow
+</option>
+
+<option value="1" selected>
+Normal
+</option>
+
+<option value="1.5">
+Fast
+</option>
+
+</select>
 
 <h3>⏱️ Seconds Per Picture</h3>
 
 <select id="duration">
-<option value="3">3 Seconds</option>
-<option value="5">5 Seconds</option>
-<option value="10">10 Seconds</option>
+
+<option value="3">
+3 Seconds
+</option>
+
+<option value="5">
+5 Seconds
+</option>
+
+<option value="10">
+10 Seconds
+</option>
+
 </select>
 
 <h3>🎞️ Video Quality</h3>
 
 <select id="quality">
-<option value="480">480p</option>
-<option value="720">720p</option>
+
+<option value="480">
+480p
+</option>
+
+<option value="720">
+720p
+</option>
+
 </select>
 
 <button id="generate">
@@ -194,6 +290,10 @@ value="#ffffff">
 role="status"
 aria-live="polite">
 Upload pictures to begin.
+</p>
+
+<p class="note">
+Keep this browser tab open while recording.
 </p>
 
 </div>
@@ -211,7 +311,8 @@ height="480"></canvas>
 id="preview"
 controls
 playsinline
-style="display:none"></video>
+style="display:none">
+</video>
 
 <br><br>
 
@@ -226,7 +327,9 @@ style="display:none"></video>
 const $ = id => document.getElementById(id);
 
 const canvas = $("canvas");
+
 const ctx = canvas.getContext("2d");
+
 const button = $("generate");
 
 let videoURL = null;
@@ -242,9 +345,11 @@ function wait(ms) {
 }
 
 function loadImage(file) {
+
   return new Promise((resolve, reject) => {
 
     const url = URL.createObjectURL(file);
+
     const image = new Image();
 
     image.onload = () => {
@@ -254,44 +359,175 @@ function loadImage(file) {
 
     image.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error("Image could not load"));
+      reject(
+        new Error("Image could not load")
+      );
     };
 
     image.src = url;
+
   });
+
 }
 
-function drawScene(image, subtitle) {
+/* -------------------------
+   DRAW ANIMATED PICTURE
+-------------------------- */
+
+function drawScene(
+  image,
+  subtitle,
+  progress,
+  animation,
+  speed,
+  subtitleSize,
+  subtitleColor
+) {
 
   const width = canvas.width;
   const height = canvas.height;
 
-  ctx.fillStyle = "black";
-  ctx.fillRect(0, 0, width, height);
+  progress = Math.max(
+    0,
+    Math.min(1, progress)
+  );
 
-  const scale = Math.min(
+  ctx.clearRect(
+    0, 0,
+    width, height
+  );
+
+  ctx.fillStyle = "black";
+
+  ctx.fillRect(
+    0, 0,
+    width, height
+  );
+
+  const baseScale = Math.max(
     width / image.width,
     height / image.height
   );
 
+  let scale = baseScale;
+
+  let x = 0;
+  let y = 0;
+
+  const strength = Math.min(
+    0.3,
+    0.12 * speed
+  );
+
+  if (animation === "zoomIn") {
+
+    scale =
+      baseScale * (1 + strength * progress);
+
+  }
+
+  else if (animation === "zoomOut") {
+
+    scale =
+      baseScale * (
+        1 + strength * (1 - progress)
+      );
+
+  }
+
+  else if (
+    animation === "panRight" ||
+    animation === "panLeft"
+  ) {
+
+    scale =
+      baseScale * (1 + strength);
+
+  }
+
   const w = image.width * scale;
   const h = image.height * scale;
 
+  x = (width - w) / 2;
+  y = (height - h) / 2;
+
+  if (animation === "panRight") {
+
+    const travel = Math.max(
+      0,
+      w - width
+    );
+
+    x =
+      -travel +
+      travel * progress;
+
+  }
+
+  else if (animation === "panLeft") {
+
+    const travel = Math.max(
+      0,
+      w - width
+    );
+
+    x = -travel * progress;
+
+  }
+
   ctx.drawImage(
     image,
-    (width - w) / 2,
-    (height - h) / 2,
+    x,
+    y,
     w,
     h
   );
 
+  /* -------------------------
+     FADE EFFECT
+  -------------------------- */
+
+  if (animation === "fade") {
+
+    const edge = Math.min(
+      0.45,
+      0.18 / speed
+    );
+
+    const fadeIn = Math.min(
+      1,
+      progress / edge
+    );
+
+    const fadeOut = Math.min(
+      1,
+      (1 - progress) / edge
+    );
+
+    const visibility = Math.max(
+      0,
+      Math.min(fadeIn, fadeOut)
+    );
+
+    ctx.fillStyle =
+      "rgba(0,0,0," +
+      (1 - visibility) +
+      ")";
+
+    ctx.fillRect(
+      0, 0,
+      width, height
+    );
+
+  }
+
+  /* -------------------------
+     SUBTITLES
+  -------------------------- */
+
   if (subtitle && subtitle.trim()) {
 
-    const fontSize =
-      Number($("subtitleSize").value);
-
-    const color =
-      $("subtitleColor").value;
+    const fontSize = subtitleSize;
 
     ctx.font =
       "bold " + fontSize + "px Arial";
@@ -299,48 +535,64 @@ function drawScene(image, subtitle) {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
-    const words = subtitle.trim().split(/\s+/);
+    const words =
+      subtitle.trim().split(/\s+/);
+
     const lines = [];
+
     let line = "";
 
     for (const word of words) {
 
       const test =
-        line ? line + " " + word : word;
+        line
+        ? line + " " + word
+        : word;
 
       if (
         ctx.measureText(test).width >
-        width * 0.85 && line
+        width * 0.85 &&
+        line
       ) {
+
         lines.push(line);
         line = word;
+
       } else {
+
         line = test;
+
       }
+
     }
 
     if (line) {
       lines.push(line);
     }
 
-    const lineHeight = fontSize * 1.35;
+    const lineHeight =
+      fontSize * 1.35;
+
     const totalHeight =
       lines.length * lineHeight;
 
-    const startY =
-      height - totalHeight - 30;
+    const startY = Math.max(
+      0,
+      height - totalHeight - 30
+    );
 
     ctx.fillStyle =
       "rgba(0,0,0,0.7)";
 
     ctx.fillRect(
       0,
-      startY - 15,
+      startY - 10,
       width,
-      totalHeight + 30
+      totalHeight + 20
     );
 
-    ctx.fillStyle = color;
+    ctx.fillStyle =
+      subtitleColor;
 
     lines.forEach((text, index) => {
 
@@ -349,12 +601,19 @@ function drawScene(image, subtitle) {
         width / 2,
         startY +
         index * lineHeight +
-        lineHeight / 2
+        lineHeight / 2,
+        width * 0.9
       );
 
     });
+
   }
+
 }
+
+/* -------------------------
+   MAIN VIDEO GENERATOR
+-------------------------- */
 
 async function generateVideo() {
 
@@ -362,39 +621,60 @@ async function generateVideo() {
     Array.from($("images").files);
 
   if (!files.length) {
-    status("Please upload pictures first.");
+
+    status(
+      "Please upload pictures first."
+    );
+
     return;
+
   }
 
   if (
     !window.MediaRecorder ||
     !canvas.captureStream
   ) {
-    status("Recording unsupported in this browser.");
+
+    status(
+      "Recording is not supported in this browser."
+    );
+
     return;
+
   }
 
   const mimeType = [
+
     "video/webm;codecs=vp8,opus",
     "video/webm;codecs=vp8",
     "video/webm"
+
   ].find(type =>
     MediaRecorder.isTypeSupported(type)
   );
 
   if (!mimeType) {
-    status("WebM recording unavailable.");
+
+    status(
+      "WebM recording is unavailable."
+    );
+
     return;
+
   }
 
   button.disabled = true;
 
   $("download").style.display = "none";
+
   $("preview").style.display = "none";
 
   if (videoURL) {
+
     URL.revokeObjectURL(videoURL);
+
     videoURL = null;
+
   }
 
   let stream;
@@ -411,7 +691,11 @@ async function generateVideo() {
     const images = [];
 
     for (const file of files) {
-      images.push(await loadImage(file));
+
+      images.push(
+        await loadImage(file)
+      );
+
     }
 
     const quality =
@@ -425,13 +709,40 @@ async function generateVideo() {
     const subtitles =
       $("subtitles").value.split("\n");
 
+    const animation =
+      $("animation").value;
+
+    const speed =
+      Number($("animationSpeed").value);
+
+    const subtitleSize =
+      Number($("subtitleSize").value);
+
+    const subtitleColor =
+      $("subtitleColor").value;
+
+    const seconds =
+      Number($("duration").value);
+
+    const durationMs =
+      seconds * 1000;
+
     drawScene(
       images[0],
-      subtitles[0] || ""
+      subtitles[0] || "",
+      0,
+      animation,
+      speed,
+      subtitleSize,
+      subtitleColor
     );
 
     stream =
       canvas.captureStream(24);
+
+    /* -------------------------
+       AUDIO SETUP
+    -------------------------- */
 
     const musicFile =
       $("music").files[0];
@@ -451,7 +762,10 @@ async function generateVideo() {
       const destination =
         audioContext.createMediaStreamDestination();
 
-      async function addAudio(file, volume) {
+      async function addAudio(
+        file,
+        volume
+      ) {
 
         if (!file) return;
 
@@ -461,22 +775,30 @@ async function generateVideo() {
         audioURLs.push(url);
 
         const audio = new Audio(url);
+
         audio.preload = "auto";
 
-        await new Promise((resolve, reject) => {
+        await new Promise(
+          (resolve, reject) => {
 
-          audio.oncanplay = resolve;
+            audio.oncanplay = resolve;
 
-          audio.onerror = () =>
-            reject(
-              new Error("Audio could not load")
-            );
+            audio.onerror = () =>
+              reject(
+                new Error(
+                  "Audio could not load"
+                )
+              );
 
-          audio.load();
-        });
+            audio.load();
+
+          }
+        );
 
         const source =
-          audioContext.createMediaElementSource(audio);
+          audioContext.createMediaElementSource(
+            audio
+          );
 
         const gain =
           audioContext.createGain();
@@ -484,9 +806,11 @@ async function generateVideo() {
         gain.gain.value = volume;
 
         source.connect(gain);
+
         gain.connect(destination);
 
         audioElements.push(audio);
+
       }
 
       await addAudio(
@@ -504,7 +828,12 @@ async function generateVideo() {
         .forEach(track =>
           stream.addTrack(track)
         );
+
     }
+
+    /* -------------------------
+       RECORD VIDEO
+    -------------------------- */
 
     const chunks = [];
 
@@ -522,8 +851,11 @@ async function generateVideo() {
         recorder.ondataavailable = event => {
 
           if (event.data.size > 0) {
+
             chunks.push(event.data);
+
           }
+
         };
 
         recorder.onerror = () =>
@@ -532,27 +864,26 @@ async function generateVideo() {
           );
 
         recorder.onstop = resolve;
+
       });
 
     recorder.start(1000);
 
     for (const audio of audioElements) {
+
       await audio.play();
+
     }
 
-    const seconds =
-      Number($("duration").value);
+    /* -------------------------
+       ANIMATE EACH PICTURE
+    -------------------------- */
 
     for (
       let i = 0;
       i < images.length;
       i++
     ) {
-
-      drawScene(
-        images[i],
-        subtitles[i] || ""
-      );
 
       status(
         "Recording picture " +
@@ -561,7 +892,36 @@ async function generateVideo() {
         images.length
       );
 
-      await wait(seconds * 1000);
+      const start =
+        performance.now();
+
+      while (
+        performance.now() - start <
+        durationMs
+      ) {
+
+        const elapsed =
+          performance.now() - start;
+
+        const progress = Math.min(
+          1,
+          elapsed / durationMs
+        );
+
+        drawScene(
+          images[i],
+          subtitles[i] || "",
+          progress,
+          animation,
+          speed,
+          subtitleSize,
+          subtitleColor
+        );
+
+        await wait(40);
+
+      }
+
     }
 
     recorder.stop();
@@ -574,9 +934,11 @@ async function generateVideo() {
       });
 
     if (!blob.size) {
+
       throw new Error(
         "Video file is empty"
       );
+
     }
 
     videoURL =
@@ -590,13 +952,13 @@ async function generateVideo() {
     $("download").href = videoURL;
 
     $("download").download =
-      "AI-Video-Studio.webm";
+      "AI-Video-Studio-Step8.webm";
 
     $("download").style.display =
       "inline-block";
 
     status(
-      "✅ Video created with subtitles!"
+      "✅ Animated video created successfully!"
     );
 
   } catch (error) {
@@ -608,8 +970,11 @@ async function generateVideo() {
   } finally {
 
     audioElements.forEach(audio => {
+
       audio.pause();
+
       audio.src = "";
+
     });
 
     audioURLs.forEach(url =>
@@ -620,20 +985,30 @@ async function generateVideo() {
       recorder &&
       recorder.state === "recording"
     ) {
+
       recorder.stop();
+
     }
 
     if (stream) {
+
       stream.getTracks()
-        .forEach(track => track.stop());
+        .forEach(track =>
+          track.stop()
+        );
+
     }
 
     if (audioContext) {
+
       await audioContext.close();
+
     }
 
     button.disabled = false;
+
   }
+
 }
 
 button.addEventListener(
