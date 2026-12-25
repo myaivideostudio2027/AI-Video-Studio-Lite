@@ -1,25 +1,647 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Video Studio Lite</title>
-<style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#101827;color:white;text-align:center;padding:16px}h1{color:#38bdf8}.card{background:#1e293b;border-radius:14px;padding:20px;max-width:640px;margin:16px auto}label{display:block;margin-top:14px;font-weight:bold}input,select,button{width:100%;padding:12px;margin:9px 0;border-radius:8px;border:0;font-size:16px}button{background:#38bdf8;color:#101827;font-weight:bold}button:disabled{opacity:.5}canvas,video{width:100%;background:black;border-radius:8px}#download{display:none;background:#22c55e;color:white;padding:14px;border-radius:8px;text-decoration:none}#status{color:#7dd3fc}</style></head><body>
-<h1>🎬 AI Video Studio Lite</h1><p>Make slideshow videos with your pictures, music and voice.</p>
-<section class="card"><label for="images">📸 Upload pictures</label><input id="images" type="file" accept="image/*" multiple>
-<label for="music">🎵 Background music (optional)</label><input id="music" type="file" accept="audio/*"><label for="musicVolume">Music volume</label><input id="musicVolume" type="range" min="0" max="1" step="0.1" value="0.3">
-<label for="voice">🎙️ Voiceover (optional)</label><input id="voice" type="file" accept="audio/*"><label for="voiceVolume">Voice volume</label><input id="voiceVolume" type="range" min="0" max="1" step="0.1" value="1">
-<label for="duration">Seconds per picture</label><select id="duration"><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option></select>
-<label for="quality">Video quality</label><select id="quality"><option value="480">480p</option><option value="720">720p</option></select><button id="generate" type="button">🎬 Generate video</button><p id="status" role="status" aria-live="polite">Select pictures to begin.</p></section>
-<section class="card"><h2>🎥 Video preview</h2><canvas id="canvas" width="854" height="480"></canvas><video id="preview" controls playsinline hidden></video><p><a id="download">📥 Download video</a></p></section>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1">
+
+<title>AI Video Studio Lite</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 15px;
+  font-family: Arial, sans-serif;
+  background: #101827;
+  color: white;
+  text-align: center;
+}
+
+h1 {
+  color: #38bdf8;
+}
+
+.card {
+  background: #1e293b;
+  padding: 20px;
+  border-radius: 15px;
+  margin: 15px auto;
+  max-width: 650px;
+}
+
+input, select, textarea, button {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 8px;
+  border: none;
+  font-size: 16px;
+}
+
+input, select, textarea {
+  background: white;
+  color: black;
+}
+
+textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+button {
+  background: #38bdf8;
+  color: #101827;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  background: #64748b;
+}
+
+label {
+  display: block;
+  margin-top: 15px;
+  font-weight: bold;
+}
+
+canvas, video {
+  width: 100%;
+  max-width: 600px;
+  border-radius: 10px;
+  background: black;
+}
+
+#download {
+  display: none;
+  background: #22c55e;
+  color: white;
+  padding: 15px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+#status {
+  color: #7dd3fc;
+  overflow-wrap: anywhere;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎬 AI Video Studio Lite</h1>
+
+<p>Create videos with pictures, subtitles, music and voice!</p>
+
+<div class="card">
+
+<h2>📸 Upload Pictures</h2>
+
+<input type="file"
+id="images"
+accept="image/*"
+multiple>
+
+<h2>🎵 Background Music</h2>
+
+<input type="file"
+id="music"
+accept="audio/*">
+
+<label for="musicVolume">
+Music Volume
+</label>
+
+<input type="range"
+id="musicVolume"
+min="0"
+max="1"
+step="0.1"
+value="0.3">
+
+<h2>🎙️ Voiceover</h2>
+
+<input type="file"
+id="voice"
+accept="audio/*">
+
+<label for="voiceVolume">
+Voice Volume
+</label>
+
+<input type="range"
+id="voiceVolume"
+min="0"
+max="1"
+step="0.1"
+value="1">
+
+<h2>📝 Subtitles</h2>
+
+<p>Enter one subtitle for each picture.</p>
+
+<textarea
+id="subtitles"
+placeholder="Welcome to my story
+This is the second scene
+Thank you for watching"></textarea>
+
+<label for="subtitleSize">
+Subtitle Size
+</label>
+
+<select id="subtitleSize">
+<option value="24">Small</option>
+<option value="34" selected>Medium</option>
+<option value="44">Large</option>
+</select>
+
+<label for="subtitleColor">
+Subtitle Colour
+</label>
+
+<input type="color"
+id="subtitleColor"
+value="#ffffff">
+
+<h3>⏱️ Seconds Per Picture</h3>
+
+<select id="duration">
+<option value="3">3 Seconds</option>
+<option value="5">5 Seconds</option>
+<option value="10">10 Seconds</option>
+</select>
+
+<h3>🎞️ Video Quality</h3>
+
+<select id="quality">
+<option value="480">480p</option>
+<option value="720">720p</option>
+</select>
+
+<button id="generate">
+🎬 Generate Video
+</button>
+
+<p id="status"
+role="status"
+aria-live="polite">
+Upload pictures to begin.
+</p>
+
+</div>
+
+<div class="card">
+
+<h2>🎥 Video Preview</h2>
+
+<canvas
+id="canvas"
+width="854"
+height="480"></canvas>
+
+<video
+id="preview"
+controls
+playsinline
+style="display:none"></video>
+
+<br><br>
+
+<a id="download">
+📥 Download Video
+</a>
+
+</div>
+
 <script>
-const el=id=>document.getElementById(id),canvas=el('canvas'),ctx=canvas.getContext('2d');let outputURL=null;
-function status(s){el('status').textContent=s}
-function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
-function loadImage(file){return new Promise((resolve,reject)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);resolve(im)};im.onerror=()=>{URL.revokeObjectURL(u);reject(Error('Cannot open image: '+file.name))};im.src=u})}
-function draw(im){ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);const scale=Math.min(canvas.width/im.width,canvas.height/im.height),w=im.width*scale,h=im.height*scale;ctx.drawImage(im,(canvas.width-w)/2,(canvas.height-h)/2,w,h)}
-async function generate(){const files=Array.from(el('images').files);if(!files.length){status('Please select at least one picture.');return}if(!window.MediaRecorder||!canvas.captureStream){status('This browser cannot record video. Try Chrome.');return}const mime=['video/webm;codecs=vp8,opus','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));if(!mime){status('WebM recording is unavailable in this browser.');return}
-const btn=el('generate');btn.disabled=true;el('download').style.display='none';el('preview').hidden=true;if(outputURL){URL.revokeObjectURL(outputURL);outputURL=null}
-let stream=null,recorder=null,audioContext=null;const audioEls=[],urls=[];
-try{status('Loading pictures...');const images=[];for(const f of files)images.push(await loadImage(f));const q=Number(el('quality').value);canvas.width=q===720?1280:854;canvas.height=q;draw(images[0]);stream=canvas.captureStream(24);
-const audioFiles=[{file:el('music').files[0],vol:Number(el('musicVolume').value)},{file:el('voice').files[0],vol:Number(el('voiceVolume').value)}];if(audioFiles.some(a=>a.file)){audioContext=new (window.AudioContext||window.webkitAudioContext)();await audioContext.resume();const dest=audioContext.createMediaStreamDestination();for(const a of audioFiles){if(!a.file)continue;const url=URL.createObjectURL(a.file);urls.push(url);const media=new Audio();media.preload='auto';media.src=url;await new Promise((resolve,reject)=>{media.oncanplay=resolve;media.onerror=()=>reject(Error('Cannot play audio: '+a.file.name));media.load()});const source=audioContext.createMediaElementSource(media),gain=audioContext.createGain();gain.gain.value=a.vol;source.connect(gain);gain.connect(dest);audioEls.push(media)}for(const track of dest.stream.getAudioTracks())stream.addTrack(track)}
-const chunks=[];recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1500000});const finished=new Promise((resolve,reject)=>{recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=resolve;recorder.onerror=()=>reject(Error('Recording failed'))});recorder.start(1000);for(const audio of audioEls)await audio.play();const seconds=Number(el('duration').value);for(let i=0;i<images.length;i++){draw(images[i]);status('Recording picture '+(i+1)+' of '+images.length+'. Keep this page open.');await sleep(seconds*1000)}recorder.stop();await finished;const blob=new Blob(chunks,{type:mime});if(!blob.size)throw Error('Empty video file');outputURL=URL.createObjectURL(blob);el('preview').src=outputURL;el('preview').hidden=false;el('download').href=outputURL;el('download').download='AI-Video-Studio.webm';el('download').style.display='inline-block';status('✅ Video created! Preview and download it.')}
-catch(e){status('Error: '+e.message)}finally{for(const a of audioEls){a.pause();a.removeAttribute('src');a.load()}for(const u of urls)URL.revokeObjectURL(u);if(recorder&&recorder.state==='recording')recorder.stop();if(stream)for(const t of stream.getTracks())t.stop();if(audioContext)await audioContext.close();btn.disabled=false}}
-el('generate').addEventListener('click',generate);
-</script></body></html>
+
+const $ = id => document.getElementById(id);
+
+const canvas = $("canvas");
+const ctx = canvas.getContext("2d");
+const button = $("generate");
+
+let videoURL = null;
+
+function status(message) {
+  $("status").textContent = message;
+}
+
+function wait(ms) {
+  return new Promise(resolve =>
+    setTimeout(resolve, ms)
+  );
+}
+
+function loadImage(file) {
+  return new Promise((resolve, reject) => {
+
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+
+    image.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve(image);
+    };
+
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Image could not load"));
+    };
+
+    image.src = url;
+  });
+}
+
+function drawScene(image, subtitle) {
+
+  const width = canvas.width;
+  const height = canvas.height;
+
+  ctx.fillStyle = "black";
+  ctx.fillRect(0, 0, width, height);
+
+  const scale = Math.min(
+    width / image.width,
+    height / image.height
+  );
+
+  const w = image.width * scale;
+  const h = image.height * scale;
+
+  ctx.drawImage(
+    image,
+    (width - w) / 2,
+    (height - h) / 2,
+    w,
+    h
+  );
+
+  if (subtitle && subtitle.trim()) {
+
+    const fontSize =
+      Number($("subtitleSize").value);
+
+    const color =
+      $("subtitleColor").value;
+
+    ctx.font =
+      "bold " + fontSize + "px Arial";
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    const words = subtitle.trim().split(/\s+/);
+    const lines = [];
+    let line = "";
+
+    for (const word of words) {
+
+      const test =
+        line ? line + " " + word : word;
+
+      if (
+        ctx.measureText(test).width >
+        width * 0.85 && line
+      ) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = test;
+      }
+    }
+
+    if (line) {
+      lines.push(line);
+    }
+
+    const lineHeight = fontSize * 1.35;
+    const totalHeight =
+      lines.length * lineHeight;
+
+    const startY =
+      height - totalHeight - 30;
+
+    ctx.fillStyle =
+      "rgba(0,0,0,0.7)";
+
+    ctx.fillRect(
+      0,
+      startY - 15,
+      width,
+      totalHeight + 30
+    );
+
+    ctx.fillStyle = color;
+
+    lines.forEach((text, index) => {
+
+      ctx.fillText(
+        text,
+        width / 2,
+        startY +
+        index * lineHeight +
+        lineHeight / 2
+      );
+
+    });
+  }
+}
+
+async function generateVideo() {
+
+  const files =
+    Array.from($("images").files);
+
+  if (!files.length) {
+    status("Please upload pictures first.");
+    return;
+  }
+
+  if (
+    !window.MediaRecorder ||
+    !canvas.captureStream
+  ) {
+    status("Recording unsupported in this browser.");
+    return;
+  }
+
+  const mimeType = [
+    "video/webm;codecs=vp8,opus",
+    "video/webm;codecs=vp8",
+    "video/webm"
+  ].find(type =>
+    MediaRecorder.isTypeSupported(type)
+  );
+
+  if (!mimeType) {
+    status("WebM recording unavailable.");
+    return;
+  }
+
+  button.disabled = true;
+
+  $("download").style.display = "none";
+  $("preview").style.display = "none";
+
+  if (videoURL) {
+    URL.revokeObjectURL(videoURL);
+    videoURL = null;
+  }
+
+  let stream;
+  let recorder;
+  let audioContext;
+
+  const audioElements = [];
+  const audioURLs = [];
+
+  try {
+
+    status("Loading pictures...");
+
+    const images = [];
+
+    for (const file of files) {
+      images.push(await loadImage(file));
+    }
+
+    const quality =
+      Number($("quality").value);
+
+    canvas.width =
+      quality === 720 ? 1280 : 854;
+
+    canvas.height = quality;
+
+    const subtitles =
+      $("subtitles").value.split("\n");
+
+    drawScene(
+      images[0],
+      subtitles[0] || ""
+    );
+
+    stream =
+      canvas.captureStream(24);
+
+    const musicFile =
+      $("music").files[0];
+
+    const voiceFile =
+      $("voice").files[0];
+
+    if (musicFile || voiceFile) {
+
+      audioContext = new (
+        window.AudioContext ||
+        window.webkitAudioContext
+      )();
+
+      await audioContext.resume();
+
+      const destination =
+        audioContext.createMediaStreamDestination();
+
+      async function addAudio(file, volume) {
+
+        if (!file) return;
+
+        const url =
+          URL.createObjectURL(file);
+
+        audioURLs.push(url);
+
+        const audio = new Audio(url);
+        audio.preload = "auto";
+
+        await new Promise((resolve, reject) => {
+
+          audio.oncanplay = resolve;
+
+          audio.onerror = () =>
+            reject(
+              new Error("Audio could not load")
+            );
+
+          audio.load();
+        });
+
+        const source =
+          audioContext.createMediaElementSource(audio);
+
+        const gain =
+          audioContext.createGain();
+
+        gain.gain.value = volume;
+
+        source.connect(gain);
+        gain.connect(destination);
+
+        audioElements.push(audio);
+      }
+
+      await addAudio(
+        musicFile,
+        Number($("musicVolume").value)
+      );
+
+      await addAudio(
+        voiceFile,
+        Number($("voiceVolume").value)
+      );
+
+      destination.stream
+        .getAudioTracks()
+        .forEach(track =>
+          stream.addTrack(track)
+        );
+    }
+
+    const chunks = [];
+
+    recorder = new MediaRecorder(
+      stream,
+      {
+        mimeType,
+        videoBitsPerSecond: 1500000
+      }
+    );
+
+    const finished =
+      new Promise((resolve, reject) => {
+
+        recorder.ondataavailable = event => {
+
+          if (event.data.size > 0) {
+            chunks.push(event.data);
+          }
+        };
+
+        recorder.onerror = () =>
+          reject(
+            new Error("Recording failed")
+          );
+
+        recorder.onstop = resolve;
+      });
+
+    recorder.start(1000);
+
+    for (const audio of audioElements) {
+      await audio.play();
+    }
+
+    const seconds =
+      Number($("duration").value);
+
+    for (
+      let i = 0;
+      i < images.length;
+      i++
+    ) {
+
+      drawScene(
+        images[i],
+        subtitles[i] || ""
+      );
+
+      status(
+        "Recording picture " +
+        (i + 1) +
+        " of " +
+        images.length
+      );
+
+      await wait(seconds * 1000);
+    }
+
+    recorder.stop();
+
+    await finished;
+
+    const blob =
+      new Blob(chunks, {
+        type: mimeType
+      });
+
+    if (!blob.size) {
+      throw new Error(
+        "Video file is empty"
+      );
+    }
+
+    videoURL =
+      URL.createObjectURL(blob);
+
+    $("preview").src = videoURL;
+
+    $("preview").style.display =
+      "block";
+
+    $("download").href = videoURL;
+
+    $("download").download =
+      "AI-Video-Studio.webm";
+
+    $("download").style.display =
+      "inline-block";
+
+    status(
+      "✅ Video created with subtitles!"
+    );
+
+  } catch (error) {
+
+    status(
+      "Error: " + error.message
+    );
+
+  } finally {
+
+    audioElements.forEach(audio => {
+      audio.pause();
+      audio.src = "";
+    });
+
+    audioURLs.forEach(url =>
+      URL.revokeObjectURL(url)
+    );
+
+    if (
+      recorder &&
+      recorder.state === "recording"
+    ) {
+      recorder.stop();
+    }
+
+    if (stream) {
+      stream.getTracks()
+        .forEach(track => track.stop());
+    }
+
+    if (audioContext) {
+      await audioContext.close();
+    }
+
+    button.disabled = false;
+  }
+}
+
+button.addEventListener(
+  "click",
+  generateVideo
+);
+
+</script>
+
+</body>
+</html>
